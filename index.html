@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Habit Tracker</title>
+
+    <!-- Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons: Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS (CDN for rapid development as requested) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body
+    class="bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- App Container -->
+    <div class="min-h-screen flex flex-col">
+
+        <!-- Header -->
+        <header
+            class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-200 dark:border-gray-700">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="bg-brand-600 text-white p-2 rounded-lg shadow-lg shadow-brand-500/30">
+                        <i class="ph ph-check-circle text-xl"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight">Habit<span
+                            class="text-brand-600 dark:text-brand-500">Tracker</span></span>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="hidden md:flex items-center text-sm font-medium text-gray-500 dark:text-gray-400">
+                        <span id="currentDateDisplay">...</span>
+                    </div>
+                    <button id="themeToggle"
+                        class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <i class="ph ph-moon text-xl dark:hidden"></i>
+                        <i class="ph ph-sun text-xl hidden dark:block"></i>
+                    </button>
+                    <button class="md:hidden p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i class="ph ph-list text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+            <!-- Dashboard Overview -->
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1: Global Progress -->
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between group hover:border-brand-200 dark:hover:border-brand-800 transition-all">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Global Progress</p>
+                        <h3 class="text-3xl font-bold mt-1 text-gray-900 dark:text-white" id="statGlobalProgress">0%
+                        </h3>
+                        <p class="text-xs text-green-500 mt-2 font-medium flex items-center gap-1">
+                            <i class="ph ph-trend-up"></i>
+                            <span id="statGlobalDiff">+0%</span> since last week
+                        </p>
+                    </div>
+                    <div
+                        class="h-12 w-12 rounded-full bg-brand-50 dark:bg-brand-900/30 flex items-center justify-center text-brand-600 dark:text-brand-400 group-hover:scale-110 transition-transform">
+                        <i class="ph ph-percent text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Card 2: Completed Habits -->
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between group hover:border-brand-200 dark:hover:border-brand-800 transition-all">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Completed Habits</p>
+                        <h3 class="text-3xl font-bold mt-1 text-gray-900 dark:text-white" id="statCompletedToday">0</h3>
+                        <p class="text-xs text-gray-400 mt-2">Today's Total</p>
+                    </div>
+                    <div
+                        class="h-12 w-12 rounded-full bg-green-50 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform">
+                        <i class="ph ph-check text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Card 3: Best Streak -->
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between group hover:border-brand-200 dark:hover:border-brand-800 transition-all">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Longest Streak</p>
+                        <h3 class="text-3xl font-bold mt-1 text-gray-900 dark:text-white" id="statStreak">0</h3>
+                        <p class="text-xs text-gray-400 mt-2">Days in a row</p>
+                    </div>
+                    <div
+                        class="h-12 w-12 rounded-full bg-orange-50 dark:bg-orange-900/30 flex items-center justify-center text-orange-500 dark:text-orange-400 group-hover:scale-110 transition-transform">
+                        <i class="ph ph-flame text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Card 4: Monthly Goal -->
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between group hover:border-brand-200 dark:hover:border-brand-800 transition-all">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Monthly Goal</p>
+                        <h3 class="text-3xl font-bold mt-1 text-gray-900 dark:text-white" id="statMonthlyGoal">85%</h3>
+                        <p class="text-xs text-brand-500 mt-2 font-medium">Keep it up!</p>
+                    </div>
+                    <div
+                        class="h-12 w-12 rounded-full bg-purple-50 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+                        <i class="ph ph-target text-2xl"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Line Chart -->
+                <div
+                    class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold text-gray-900 dark:text-white">Daily Progress Trend</h4>
+                        <select
+                            class="text-xs bg-gray-50 dark:bg-gray-700 border-none rounded-md px-2 py-1 focus:ring-1 focus:ring-brand-500">
+                            <option>Last 7 Days</option>
+                            <option>Last 30 Days</option>
+                        </select>
+                    </div>
+                    <div class="h-64 w-full">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart -->
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold text-gray-900 dark:text-white">Monthly Distribution</h4>
+                    </div>
+                    <div class="h-48 w-full flex justify-center">
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 gap-2 text-center text-xs text-gray-500">
+                        <div class="bg-gray-50 dark:bg-gray-700/50 p-2 rounded">
+                            <span class="block font-bold text-gray-900 dark:text-white text-lg"
+                                id="statCompletedCount">0</span>
+                            Completed
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700/50 p-2 rounded">
+                            <span class="block font-bold text-gray-900 dark:text-white text-lg"
+                                id="statMissedCount">0</span>
+                            Missed
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Habit Table -->
+            <section
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col">
+                <div
+                    class="p-6 border-b border-gray-100 dark:border-gray-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 w-full sm:w-auto">
+                        <h2 class="text-lg font-bold text-gray-900 dark:text-white">Habit Tracker</h2>
+                        <div class="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1 text-xs font-medium">
+                            <button id="viewMonthlyBtn"
+                                class="px-3 py-1 rounded bg-white dark:bg-gray-600 shadow-sm text-gray-900 dark:text-white transition-all">Monthly</button>
+                            <button id="viewWeeklyBtn"
+                                class="px-3 py-1 rounded text-gray-500 hover:text-gray-900 dark:hover:text-white transition-all">Weekly</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <div
+                            class="flex items-center bg-gray-50 dark:bg-gray-700/50 rounded-lg px-3 py-2 text-sm text-gray-600 dark:text-gray-300 w-full sm:w-auto">
+                            <button id="prevMonthBtn" class="hover:text-brand-600"><i
+                                    class="ph ph-caret-left"></i></button>
+                            <span id="currentMonthDisplay" class="mx-3 font-medium min-w-[100px] text-center">January
+                                2026</span>
+                            <button id="nextMonthBtn" class="hover:text-brand-600"><i
+                                    class="ph ph-caret-right"></i></button>
+                        </div>
+                        <button id="addHabitBtn"
+                            class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors shadow-lg shadow-brand-500/20 whitespace-nowrap">
+                            <i class="ph ph-plus-bold"></i> Add Habit
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Spreadsheet Container -->
+                <div class="overflow-x-auto custom-scrollbar relative">
+                    <table class="w-full text-left border-collapse">
+                        <!-- Table Head -->
+                        <thead
+                            class="bg-gray-50 dark:bg-gray-900/50 text-gray-500 dark:text-gray-400 text-xs uppercase font-semibold">
+                            <tr>
+                                <th
+                                    class="sticky left-0 z-20 bg-gray-50 dark:bg-gray-900 p-4 border-r border-gray-100 dark:border-gray-700 min-w-[200px] shadow-[4px_0_8px_-4px_rgba(0,0,0,0.05)]">
+                                    Habit Name
+                                </th>
+                                <th class="p-4 min-w-[100px] text-center">Goal</th>
+                                <th class="p-4 min-w-[150px]">Progress</th>
+                                <!-- Days will be generated by JS -->
+                                <th id="daysHeaderStart"></th>
+                            </tr>
+                        </thead>
+                        <!-- Table Body -->
+                        <tbody id="habitTableBody" class="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                            <!-- Rows will be generated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Habit Modal -->
+    <div id="habitModal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" id="habitModalOverlay"></div>
+        <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 transform transition-all scale-100 opacity-100">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Add New Habit</h3>
+            <form id="addHabitForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Habit Name</label>
+                    <input type="text" id="habitName" required
+                        class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
+                        placeholder="e.g. Read 30 mins">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Monthly Goal
+                        (Days)</label>
+                    <input type="number" id="habitGoal" min="1" max="31" value="20"
+                        class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-4">
+                    <button type="button" id="closeModalBtn"
+                        class="px-4 py-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">Cancel</button>
+                    <button type="submit"
+                        class="px-6 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium shadow-lg shadow-brand-500/30">Create
+                        Habit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
